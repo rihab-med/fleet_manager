@@ -27,4 +27,5 @@ class VehicleRepository {
 
   Future<int> delete(int id) =>
       (db.delete(db.vehicles)..where((t) => t.id.equals(id))).go();
+        Future<bool> update(Vehicle v) => db.update(db.vehicles).replace(v);
 }

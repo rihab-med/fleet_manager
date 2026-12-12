@@ -5,7 +5,8 @@ import '../../../data/database/app_database.dart';
 import '../../../data/repositories/vehicle_repository.dart';
 
 class VehicleFormScreen extends StatefulWidget {
-  const VehicleFormScreen({super.key});
+  final Vehicle? vehicle; // null = ajout, sinon modification
+  const VehicleFormScreen({super.key, this.vehicle});
 
   @override
   State<VehicleFormScreen> createState() => _VehicleFormScreenState();
@@ -13,23 +14,45 @@ class VehicleFormScreen extends StatefulWidget {
 
 class _VehicleFormScreenState extends State<VehicleFormScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _plate = TextEditingController();
-  final _brand = TextEditingController();
-  final _model = TextEditingController();
-  final _year = TextEditingController();
-  final _mileage = TextEditingController(text: '0');
+  late final TextEditingController _plate;
+  late final TextEditingController _brand;
+  late final TextEditingController _model;
+  late final TextEditingController _year;
+  late final TextEditingController _mileage;
+
+  @override
+  void initState() {
+    super.initState();
+    final v = widget.vehicle;
+    _plate = TextEditingController(text: v?.plate ?? '');
+    _brand = TextEditingController(text: v?.brand ?? '');
+    _model = TextEditingController(text: v?.model ?? '');
+    _year = TextEditingController(text: v?.year.toString() ?? '');
+    _mileage = TextEditingController(text: v?.mileage.toString() ?? '0');
+  }
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     final repo = VehicleRepository(context.read<AppDatabase>());
     try {
-      await repo.add(
-        plate: _plate.text.trim(),
-        brand: _brand.text.trim(),
-        model: _model.text.trim(),
-        year: int.parse(_year.text),
-        mileage: int.parse(_mileage.text),
-      );
+      final v = widget.vehicle;
+      if (v == null) {
+        await repo.add(
+          plate: _plate.text.trim(),
+          brand: _brand.text.trim(),
+          model: _model.text.trim(),
+          year: int.parse(_year.text),
+          mileage: int.parse(_mileage.text),
+        );
+      } else {
+        await repo.update(v.copyWith(
+          plate: _plate.text.trim(),
+          brand: _brand.text.trim(),
+          model: _model.text.trim(),
+          year: int.parse(_year.text),
+          mileage: int.parse(_mileage.text),
+        ));
+      }
       if (mounted) Navigator.pop(context);
     } catch (e) {
       if (mounted) {
@@ -48,8 +71,11 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final editing = widget.vehicle != null;
     return Scaffold(
-      appBar: AppBar(title: const Text('Nouveau véhicule')),
+      appBar: AppBar(
+        title: Text(editing ? 'Modifier le véhicule' : 'Nouveau véhicule'),
+      ),
       body: Form(
         key: _formKey,
         child: ListView(

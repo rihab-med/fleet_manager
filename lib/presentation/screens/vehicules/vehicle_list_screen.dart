@@ -34,6 +34,12 @@ class VehicleListScreen extends StatelessWidget {
               final v = vehicles[i];
               return ListTile(
                 leading: const Icon(Icons.directions_car),
+                                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => VehicleFormScreen(vehicle: v),
+                  ),
+                ),
                 title: Text('${v.brand} ${v.model} (${v.year})'),
                 subtitle: Text('${v.plate} • ${v.mileage} km • ${v.status}'),
                 trailing: IconButton(
