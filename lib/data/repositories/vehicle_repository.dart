@@ -13,6 +13,7 @@ class VehicleRepository {
     required String model,
     required int year,
     required int mileage,
+     int? driverId,
   }) {
     return db.into(db.vehicles).insert(
           VehiclesCompanion.insert(
@@ -21,6 +22,7 @@ class VehicleRepository {
             model: model,
             year: year,
             mileage: Value(mileage),
+            driverId: Value(driverId),
           ),
         );
   }

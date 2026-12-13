@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../../../data/database/app_database.dart';
 import '../../../data/repositories/vehicle_repository.dart';
+import 'package:drift/drift.dart' show Value;
+import '../../../data/repositories/driver_repository.dart';
 
 class VehicleFormScreen extends StatefulWidget {
   final Vehicle? vehicle; // null = ajout, sinon modification
@@ -19,6 +21,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
   late final TextEditingController _model;
   late final TextEditingController _year;
   late final TextEditingController _mileage;
+  int? _driverId;
 
   @override
   void initState() {
@@ -29,6 +32,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
     _model = TextEditingController(text: v?.model ?? '');
     _year = TextEditingController(text: v?.year.toString() ?? '');
     _mileage = TextEditingController(text: v?.mileage.toString() ?? '0');
+        _driverId = v?.driverId;
   }
 
   Future<void> _save() async {
@@ -43,6 +47,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
           model: _model.text.trim(),
           year: int.parse(_year.text),
           mileage: int.parse(_mileage.text),
+          driverId: _driverId,
         );
       } else {
         await repo.update(v.copyWith(
@@ -51,6 +56,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
           model: _model.text.trim(),
           year: int.parse(_year.text),
           mileage: int.parse(_mileage.text),
+          driverId: Value(_driverId),
         ));
       }
       if (mounted) Navigator.pop(context);
@@ -107,6 +113,28 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
               decoration: const InputDecoration(labelText: 'Kilométrage'),
               keyboardType: TextInputType.number,
               validator: _number,
+            ),
+                        const SizedBox(height: 16),
+            StreamBuilder<List<Driver>>(
+              stream: DriverRepository(context.read<AppDatabase>()).watchAll(),
+              builder: (context, snapshot) {
+                final drivers = snapshot.data ?? [];
+                return DropdownButtonFormField<int?>(
+                  initialValue: _driverId,
+                  decoration: const InputDecoration(labelText: 'Conducteur'),
+                  items: [
+                    const DropdownMenuItem<int?>(
+                      value: null,
+                      child: Text('Aucun'),
+                    ),
+                    ...drivers.map((d) => DropdownMenuItem<int?>(
+                          value: d.id,
+                          child: Text(d.name),
+                        )),
+                  ],
+                  onChanged: (value) => setState(() => _driverId = value),
+                );
+              },
             ),
             const SizedBox(height: 24),
             FilledButton(onPressed: _save, child: const Text('Enregistrer')),
