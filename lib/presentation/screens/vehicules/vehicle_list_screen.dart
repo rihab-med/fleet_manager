@@ -6,6 +6,7 @@ import '../../../data/repositories/driver_repository.dart';
 import '../../../data/repositories/vehicle_repository.dart';
 import '../drivers/driver_list_screen.dart';
 import 'vehicle_form_screen.dart';
+import '../fuel/fuel_screen.dart';
 
 class VehicleListScreen extends StatelessWidget {
   const VehicleListScreen({super.key});
@@ -68,9 +69,24 @@ class VehicleListScreen extends StatelessWidget {
                         builder: (_) => VehicleFormScreen(vehicle: v),
                       ),
                     ),
-                    trailing: IconButton(
-                      icon: const Icon(Icons.delete),
-                      onPressed: () => repo.delete(v.id),
+                                        trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.local_gas_station),
+                          tooltip: 'Carburant',
+                          onPressed: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => FuelScreen(vehicle: v),
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.delete),
+                          onPressed: () => repo.delete(v.id),
+                        ),
+                      ],
                     ),
                   );
                 },
