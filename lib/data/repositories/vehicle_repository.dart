@@ -6,6 +6,8 @@ class VehicleRepository {
   VehicleRepository(this.db);
 
   Stream<List<Vehicle>> watchAll() => db.select(db.vehicles).watch();
+    String _statusFor(int? driverId) =>
+      driverId == null ? 'disponible' : 'en service';
 
   Future<int> add({
     required String plate,
@@ -13,7 +15,7 @@ class VehicleRepository {
     required String model,
     required int year,
     required int mileage,
-     int? driverId,
+    int? driverId,
   }) {
     return db.into(db.vehicles).insert(
           VehiclesCompanion.insert(
@@ -23,11 +25,14 @@ class VehicleRepository {
             year: year,
             mileage: Value(mileage),
             driverId: Value(driverId),
+            status: Value(_statusFor(driverId)),
           ),
         );
   }
 
-  Future<int> delete(int id) =>
+  Future<bool> update(Vehicle v) =>
+      db.update(db.vehicles).replace(v.copyWith(status: _statusFor(v.driverId)));
+      
+       Future<int> delete(int id) =>
       (db.delete(db.vehicles)..where((t) => t.id.equals(id))).go();
-        Future<bool> update(Vehicle v) => db.update(db.vehicles).replace(v);
-}
+      }
