@@ -42,7 +42,7 @@ class VehicleDocuments extends Table {
   DateTimeColumn get expiryDate => dateTime()();
 }
 
-@DriftDatabase(tables: [Vehicles, Drivers, Maintenances, VehicleDocuments])
+@DriftDatabase(tables: [Vehicles, Drivers, Maintenances, VehicleDocuments, FuelLogs])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(driftDatabase(name: 'fleet_db'));
 
@@ -55,4 +55,13 @@ class AppDatabase extends _$AppDatabase {
           await customStatement('PRAGMA foreign_keys = ON');
         },
       );
+}
+class FuelLogs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get vehicleId =>
+      integer().references(Vehicles, #id, onDelete: KeyAction.cascade)();
+  DateTimeColumn get date => dateTime()();
+  RealColumn get liters => real()();
+  RealColumn get cost => real()();
+  IntColumn get mileage => integer().nullable()();
 }
