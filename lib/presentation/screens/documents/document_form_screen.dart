@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:fleet_manager/data/database/app_database.dart';
+import 'package:fleet_manager/services/notification_service.dart';
 
 class DocumentFormScreen extends StatefulWidget {
   const DocumentFormScreen({super.key});
@@ -38,7 +39,7 @@ class _DocumentFormScreenState extends State<DocumentFormScreen> {
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     final db = context.read<AppDatabase>();
-    await db
+    final id = await db
         .into(db.vehicleDocuments)
         .insert(
           VehicleDocumentsCompanion(
@@ -47,6 +48,15 @@ class _DocumentFormScreenState extends State<DocumentFormScreen> {
             expiryDate: Value(_expiry),
           ),
         );
+    final v = await (db.select(
+      db.vehicles,
+    )..where((t) => t.id.equals(_vehicleId!))).getSingle();
+    await NotificationService.instance.scheduleReminders(
+      baseId: NotificationService.documentBase + id * 10,
+      title: '$_type à renouveler',
+      body: '${v.brand} ${v.model} (${v.plate}) : expire le ${_fmt(_expiry)}',
+      dueDate: _expiry,
+    );
     if (!mounted) return;
     Navigator.pop(context);
   }

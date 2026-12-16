@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:fleet_manager/data/database/app_database.dart';
+import 'package:fleet_manager/services/notification_service.dart';
 
 class MaintenanceFormScreen extends StatefulWidget {
   const MaintenanceFormScreen({super.key});
@@ -56,7 +57,7 @@ class _MaintenanceFormScreenState extends State<MaintenanceFormScreen> {
     final db = context.read<AppDatabase>();
     final notes = _notesCtrl.text.trim();
 
-    await db
+    final id = await db
         .into(db.maintenances)
         .insert(
           MaintenancesCompanion(
@@ -71,6 +72,19 @@ class _MaintenanceFormScreenState extends State<MaintenanceFormScreen> {
             notes: Value.absentIfNull(notes.isEmpty ? null : notes),
           ),
         );
+
+    if (_nextDue != null) {
+      final v = await (db.select(
+        db.vehicles,
+      )..where((t) => t.id.equals(_vehicleId!))).getSingle();
+      await NotificationService.instance.scheduleReminders(
+        baseId: NotificationService.maintenanceBase + id * 10,
+        title: 'Entretien à prévoir : ${_typeCtrl.text.trim()}',
+        body:
+            '${v.brand} ${v.model} (${v.plate}) : prévu le ${_fmt(_nextDue!)}',
+        dueDate: _nextDue!,
+      );
+    }
 
     if (!mounted) return;
     Navigator.pop(context);

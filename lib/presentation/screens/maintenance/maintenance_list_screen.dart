@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'package:fleet_manager/data/database/app_database.dart';
 import 'package:fleet_manager/presentation/screens/maintenance/maintenance_form_screen.dart';
+import 'package:fleet_manager/services/notification_service.dart';
 
 class MaintenanceListScreen extends StatelessWidget {
   const MaintenanceListScreen({super.key});
@@ -33,7 +34,9 @@ class MaintenanceListScreen extends StatelessWidget {
       ),
     );
     if (ok == true) {
-      await (db.delete(db.maintenances)..where((t) => t.id.equals(id))).go();
+      await NotificationService.instance.cancelReminders(
+        NotificationService.maintenanceBase + id * 10,
+      );
     }
   }
 

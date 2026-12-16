@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'package:fleet_manager/data/database/app_database.dart';
 import 'package:fleet_manager/presentation/screens/documents/document_form_screen.dart';
+import 'package:fleet_manager/services/notification_service.dart';
 
 class DocumentListScreen extends StatelessWidget {
   const DocumentListScreen({super.key});
@@ -46,6 +47,9 @@ class DocumentListScreen extends StatelessWidget {
       await (db.delete(
         db.vehicleDocuments,
       )..where((t) => t.id.equals(id))).go();
+      await NotificationService.instance.cancelReminders(
+        NotificationService.documentBase + id * 10,
+      );
     }
   }
 
@@ -60,7 +64,15 @@ class DocumentListScreen extends StatelessWidget {
     ])..orderBy([OrderingTerm.asc(db.vehicleDocuments.expiryDate)]);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Documents')),
+      appBar: AppBar(
+        title: const Text('Documents'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.notifications_active),
+            onPressed: () => NotificationService.instance.showTest(),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => Navigator.push(
           context,
