@@ -64,15 +64,7 @@ class DocumentListScreen extends StatelessWidget {
     ])..orderBy([OrderingTerm.asc(db.vehicleDocuments.expiryDate)]);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Documents'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.notifications_active),
-            onPressed: () => NotificationService.instance.showTest(),
-          ),
-        ],
-      ),
+      appBar: AppBar(title: const Text('Documents')),
       floatingActionButton: FloatingActionButton(
         onPressed: () => Navigator.push(
           context,
