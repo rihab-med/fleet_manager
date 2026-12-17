@@ -1,9 +1,12 @@
+// Données d'une alerte à afficher (icône, titre, véhicule, date, libellé)
+
 import 'package:drift/drift.dart' hide Column;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:fleet_manager/data/database/app_database.dart';
 
+// Section "Alertes" du tableau de bord : documents et entretiens à échéance proche ou dépassée
 class _Alert {
   _Alert(this.icon, this.title, this.vehicle, this.date, this.label);
   final IconData icon;
@@ -48,7 +51,7 @@ class AlertsSection extends StatelessWidget {
         db.vehicles.id.equalsExp(db.maintenances.vehicleId),
       ),
     ]);
-
+    // On regroupe documents et entretiens dans une même liste, triée par date
     return StreamBuilder<List<TypedResult>>(
       stream: docsQuery.watch(),
       builder: (context, docSnap) => StreamBuilder<List<TypedResult>>(
