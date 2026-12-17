@@ -11,6 +11,7 @@ class FuelRepository {
           ..orderBy([(t) => OrderingTerm.desc(t.date)]))
         .watch();
   }
+    Stream<List<FuelLog>> watchAll() => db.select(db.fuelLogs).watch();
 
   Future<int> add({
     required int vehicleId,
