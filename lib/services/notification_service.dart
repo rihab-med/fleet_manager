@@ -4,6 +4,7 @@ import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:fleet_manager/services/notification_service.dart';
 
+<<<<<<< HEAD
 // Service unique (singleton) qui gère toutes les notifications de l'application
 class NotificationService {
   NotificationService._();
@@ -11,6 +12,12 @@ class NotificationService {
   // Bases des identifiants : évitent qu'un document et un entretien aient le même numéro de rappel
   static const int maintenanceBase = 200000;
   // Nombre de jours avant l'échéance où un rappel est envoyé (0 = le jour même)
+=======
+class NotificationService {
+  NotificationService._();
+  static final NotificationService instance = NotificationService._();
+
+>>>>>>> parent of 8c79f5b (Ajout de commentaires dans notification_service)
   static const int documentBase = 100000;
   static const List<int> _daysBefore = [30, 7, 0];
 
